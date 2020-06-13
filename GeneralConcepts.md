@@ -1,12 +1,12 @@
-[EasyBreadClient]: ./EasyBreadClient.md
-[Operations]: ./Operations.md
-[StateAdapter]: ./StateAdapter.md
-[AuthStrategy]: ./AuthStrategy.md
-[ServiceAdapter]: ./ServiceAdapter.md
+[EasyBreadClient]: EasyBreadClient.md
+[Operations]: Operations.md
+[StateAdapter]: StateAdapter.md
+[AuthStrategy]: AuthStrategy.md
+[ServiceAdapter]: ServiceAdapter.md
 [schema.org]: https://schema.org
-[BreadSchema]: ./BreadSchema.md
-[BreadOperationContext]: ./BreadOperationContext.md
-[BreadOperationHandler]: ./BreadOperationHandler.md
+[BreadSchema]: BreadSchema.md
+[BreadOperationContext]: BreadOperationContext.md
+[BreadOperationHandler]: BreadOperationHandler.md
 
 # General Concepts and abstractions.
 
