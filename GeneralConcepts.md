@@ -66,7 +66,7 @@ Is a class that has access to `breadId`, `BreadHttpTransport`, `StateAdapter` an
 
 #### [[BreadOperationHandler|BreadOperationHandler]]
 
-An object or a class of `BreadOperationHandler` interface which has a `handle` method to handle a single operation it is designed for.
+An object of type of `BreadOperationHandler` interface which has a `handle` method to handle a single operation it is designed for.
 `handle` method receives an operation input and `BreadOperationContext` instance and should return an operation output.
 
 Each service adapter package has a handler for every operation it can handle.
