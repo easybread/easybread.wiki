@@ -58,7 +58,7 @@ Every service adapter package exports its own implementation of auth strategy.
 #### [[ServiceAdapter|ServiceAdapter]]
 
 `ServiceAdapter` registers operation handlers and responsible for processing operations (calling operation handlers, handling errors, etc.).
-Every `ServiceAdapter` shipped as a separate npm package.
+Every `ServiceAdapter` shipped as a separate npm package (together with operations, operation handlers and auth strategy).
 
 #### [[BreadOperationContext|BreadOperationContext]]
 
