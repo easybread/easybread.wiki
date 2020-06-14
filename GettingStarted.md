@@ -148,7 +148,7 @@ if (output.rawPayload.success === true) {
 In the example above we've declared the `breadId` with a random string value.
 The `breadId` is the ID of an actor who is performing operations.
 It is used internally to store data related to specific actor. 
-In this example is the auth data (access token, access token expire date, refresh token & etc).   
+In this example it is the auth data (access token, access token expire date, refresh token & etc).   
 
 In real applications the `breadId` could be an id of a user of your app or an application id.
 
