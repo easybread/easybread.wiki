@@ -202,8 +202,10 @@ output defined as `BreadCollectionOperationOutputWithRawDataAndPayload` with 4 t
 ```typescript
 const output = await gsuiteAdminClient.invoke<GsuiteAdminUsersSearchOperation>({
   name: GsuiteAdminOperationName.USERS_SEARCH,
-  params: { query },
-  breadId: BREAD_ID,
+  params: { 
+    query: 'John' 
+  },
+  breadId: '<BREAD_ID>',
   pagination: { type: 'PREV_NEXT', page: '<page url>' }
 });
 
