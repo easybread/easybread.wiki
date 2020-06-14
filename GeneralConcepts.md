@@ -5,7 +5,7 @@ The main idea for EasyBREAD is to simplify interaction with various APIs by crea
 A good example use case is if you want to import some data (e.g. users) from multiple services.
 
 EasyBREAD also defines a library of schema definitions (typescript interfaces) - `@easybread/schemas` for standard objects like users, organizations, images, places, virtual locations & etc.
-It is heavily inspired by [schema.org]. We call it [[`BreadSchema`|BreadSchema]]. EasyBREAD uses it as a standard data exchange format whenever it is possible.
+It is heavily inspired by [schema.org]. We call it `[[BreadSchema|BreadSchema]]`. EasyBREAD uses it as a standard data exchange format whenever it is possible.
 
 The system consists of a few abstractions:
 
