@@ -1,11 +1,3 @@
-[Operations]: ./Operations.md
-[EasyBreadClient]: ./EasyBreadClient.md
-[ServiceAdapter]: ./ServiceAdapter.md
-[AuthStrategy]: ./AuthStrategy.md
-[StateAdapter]: ./StateAdapter.md
-[CreateStateAdapters]: ./CreatingStateAdapters.md
-[GeneralConcepts]: ./GeneralConcepts.md
-
 # Getting Started
 
 ### Installation
@@ -32,7 +24,7 @@ yarn add @easybread/adapter-gsuite-admin
 
 ### Usage
 
-Create the [state adapter][StateAdapter].
+Create the [[state adapter|StateAdapter]].
 
 ```typescript
 import { InMemoryStateAdapter } from '@easybread/core';
@@ -40,18 +32,18 @@ import { InMemoryStateAdapter } from '@easybread/core';
 const stateAdapter = new InMemoryStateAdapter();
 ```
 
-The [state adapter][StateAdapter] provides a simple key-value storage. 
+The [[state adapter|StateAdapter]] provides a simple key-value storage. 
 Its main purpose is to store auth data. It is used under the hood by service adapters in their operation handlers.
 However, You can also use it directly for your needs.
 
 > `InMemoryStateAdapter` doesn't need a database. It is the only state adapter available at the moment.
 > We are going to ship adapters for at least MongoDB, Redis and S3 soon.
 >
-> You can [create your own state adapters][CreateStateAdapters] as well. 
+> You can [[create your own state adapters|CreatingStateAdapters]] as well. 
 
 ---  
 
-Create the [ServiceAdapter] and the [AuthStrategy] from the corresponding service adapter package:
+Create the [[ServiceAdapter|ServiceAdapter]] and the [[AuthStrategy|AuthStrategy]] from the corresponding service adapter package:
 
 ```typescript
 import {
@@ -71,7 +63,7 @@ const gsuiteAdminAuthStrategy = new GsuiteAdminAuthStrategy(stateAdapter, {
 
 ---
 
-Create the [EasyBREAD Client][EasyBreadClient] 
+Create the [[EasyBREAD Client|EasyBreadClient]] 
 
 ```typescript
 import { EasyBreadClient } from '@easybread/core';
@@ -164,7 +156,7 @@ In real applications the `breadId` could be an id of a user of your app or an ap
 > 
 > In the current version, all operations require `breadId` anyway. In the future release that might change.
 
-Every operation has a [detailed interface][Operations] which strictly defines its input and output format. 
+Every operation has a [[detailed interface|Operations]] which strictly defines its input and output format. 
 
 Invoking `GoogleCommonOauth2StartOperation` creates a proper auth url where you redirect a user. 
 When user agrees to give your app an access you'll get an authorization code.
@@ -172,5 +164,5 @@ When user agrees to give your app an access you'll get an authorization code.
 Invoking `GoogleCommonOauth2CompleteOperation` will request access token and store it using the state adapter. 
 After that you can perform operations on protected resources. The system will automatically refresh token if needed.
 
-Read more about every component in the [GeneralConcepts] section.
+Read more about every component on the [[GeneralConcepts|GeneralConcepts]] page.
 
