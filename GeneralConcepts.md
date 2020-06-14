@@ -41,7 +41,8 @@ If an actor is an application itself, it might be a constant application id.
 The main class you're directly using in the client code. It is a member of `@easybread/core` package.
 EasyBreadClient is responsible for invoking operations. 
 
-When invoking an operation, It creates `BreadOperationContext` instance and passes operation input and context to a service adapter from the package you install separately (e.g. from `@easybread/adapter-gsuite-admin`.
+When invoking an operation, It creates `BreadOperationContext` instance and passes operation input and context 
+to a service adapter from the package you install separately (e.g. from `@easybread/adapter-gsuite-admin`.)
 
 #### [[StateAdapter|StateAdapter]]
 
