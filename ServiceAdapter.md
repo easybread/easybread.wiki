@@ -4,7 +4,8 @@
 
 ### Overview
 
-How it looks like?
+How it looks like:
+
 ```typescript
 import {
   BambooHrAdapter,
