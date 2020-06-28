@@ -26,8 +26,8 @@ export const bambooHrClient = new EasyBreadClient(
 );
 ```
 
-Service Adapter is an abstraction that is providing the actual access to 3rd party service.
-It registers operation handlers and processing operations.
+Service Adapter is an abstraction that is providing the actual access to 3rd party service with a standard (for the EasyBREAD system) interface.
+It registers operation handlers and processes operations.
 
 When EasyBreadClient asks service adapter to process an operation, service adapter finds an appropriate operation handler, 
 passes the operation input to it and catches errors to produce correct failed operation output. 
