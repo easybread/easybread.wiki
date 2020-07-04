@@ -215,7 +215,7 @@ import {
   BreadOperationOutputWithRawDataAndPayload,
   BreadStandardOperation
 } from '@easybread/core';
-import { BreadSchema, PersonSchema } from '@easybread/schemas';
+import { PersonSchema } from '@easybread/schemas';
 
 import { ExampleOperationName } from '../example.operation-name';
 import { ExampleUser } from '../interfaces';
@@ -225,7 +225,7 @@ export interface ExampleUserUpdateOperation
   input: BreadOperationInputWithParamsAndPayload<
     ExampleOperationName.USER_UPDATE,
     Pick<PersonSchema, 'identifier'>,
-    Partial<PersonSchema> & BreadSchema
+    PersonSchema
   >;
 
   output: BreadOperationOutputWithRawDataAndPayload<
