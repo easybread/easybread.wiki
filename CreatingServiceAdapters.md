@@ -20,6 +20,7 @@ Here are the main parts:
 - operation union type
 - operation handlers
 - testing
+- package index file
 
 > Please, also check the [style guide][StyleGuide].
 
@@ -1158,4 +1159,19 @@ export const ExampleUserSearchHandler: BreadOperationHandler<
     };
   }
 };
+```
+
+### Package index file
+
+Now we need to export all public members in the package's `index.ts`:
+
+```typescript
+export * from './interfaces';
+export * from './operations';
+
+export { ExampleAdapter } from './example.adapter';
+export { ExampleAuthStrategy } from './example.auth-strategy';
+export { EXAMPLE_PROVIDER_NAME } from './example.constants';
+export { ExampleOperation } from './example.operation';
+export { ExampleOperationName } from './example.operation-name';
 ```
