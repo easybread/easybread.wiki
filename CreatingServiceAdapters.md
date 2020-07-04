@@ -1,11 +1,21 @@
 [StyleGuide]: ./StyleGuide.md
-[example.spec.ts]: https://todo.com
+[example.spec.ts]: https://github.com/easybread/easybread.service-adapter-example/blob/master/src/__tests__/example.spec.ts
+[easybread.service-adapter-example]: https://github.com/easybread/easybread.service-adapter-example
+[example.constants.ts]: https://github.com/easybread/easybread.service-adapter-example/blob/master/src/example.constants.ts
+[example.operation-name.ts]: https://github.com/easybread/easybread.service-adapter-example/blob/master/src/example.operation-name.ts
+[operations/*]: https://github.com/easybread/easybread.service-adapter-example/tree/master/src/operations
+[interfaces/*]: https://github.com/easybread/easybread.service-adapter-example/tree/master/src/interfaces
+[data-mappers/*]: https://github.com/easybread/easybread.service-adapter-example/tree/master/src/data-mappers
+[example.auth-strategy.ts]: https://github.com/easybread/easybread.service-adapter-example/blob/master/src/example.auth-strategy.ts
+[example.operation.ts]: https://github.com/easybread/easybread.service-adapter-example/blob/master/src/example.operation.ts
+[example.adapter.ts]: https://github.com/easybread/easybread.service-adapter-example/blob/master/src/example.adapter.ts
+
 
 # Creating your own service adapter package
 
 EasyBREAD ships a number of service adapters on npm under `@easybread` namespace. If you can't find an adapter you need, you can create your own.
 
-For your convenience, we have an example project on the github which you can clone and edit.
+For your convenience, we have an example template project on the github which you can clone and edit: [easybread.service-adapter-example]
 In this guide we'll look at every part of it in details.  
 
 Here are the main parts:
@@ -330,6 +340,8 @@ export interface ExampleSetupBasicAuthOperation
 
 ### Data Mappers
 
+See [data-mappers/*].
+
 As you see payload of operations is in the bread schema format. In order to make data transformations more simple and consistent you can use Data Mappers.
 
 There are 2 types of data mappers:
@@ -458,6 +470,8 @@ const paginationMapper = new ExamplePaginationMapper<ExampleUsers>();
 
 ### Auth strategy
 
+See [example.auth-strategy.ts]
+
 The next step is to define the auth strategy your adapter is going to use.
 
 Our imaginary API uses basic auth. Which means that all HTTP requests should have an `Authorization` header with a value in a form of  `Basic <basic_auth_token>`. 
@@ -508,6 +522,8 @@ Read more about that and how do auth strategies work on [[Bread Auth Strategies|
 
 ### Operation Union Type
 
+See [example.operation.ts]
+
 Now we need to declare the union type of all operations our adapter is going to work with:
 
 ```typescript
@@ -530,6 +546,8 @@ export type ExampleOperation =
 ---
 
 ### Service Adapter
+
+See [example.adapter.ts]
 
 Now we're ready to create a `ServiceAdapter`.
 
@@ -611,6 +629,7 @@ describe('SETUP_BASIC_AUTH', () => {
 ```
 
 If we run this test we'll see that our 1st test fails:
+
 ```
 Error: expect(received).toEqual(expected) // deep equality
 
