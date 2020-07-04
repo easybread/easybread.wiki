@@ -204,7 +204,7 @@ import {
   BreadOperationOutputWithRawDataAndPayload,
   BreadStandardOperation
 } from '@easybread/core';
-import { PersonSchema } from '@easybread/schemas';
+import { BreadSchema, PersonSchema } from '@easybread/schemas';
 
 import { ExampleOperationName } from '../example.operation-name';
 import { ExampleUser } from '../interfaces';
@@ -214,7 +214,7 @@ export interface ExampleUserUpdateOperation
   input: BreadOperationInputWithParamsAndPayload<
     ExampleOperationName.USER_UPDATE,
     Pick<PersonSchema, 'identifier'>,
-    Partial<PersonSchema>
+    Partial<PersonSchema> & BreadSchema
   >;
 
   output: BreadOperationOutputWithRawDataAndPayload<
@@ -225,8 +225,11 @@ export interface ExampleUserUpdateOperation
 }
 ```
 
-`ExampleUserUpdateOperation` Interface defines that it accepts a `PersonSchema`'s `identifier` in parameters and `Partial<PersonSchema>` in payload (we want only pass changed properties) and 
+`ExampleUserUpdateOperation` Interface defines that it accepts a `PersonSchema`'s `identifier` in parameters and `PersonSchema` in payload and 
 outputs `PersonSchema` as the payload and `ExampleUser` as raw payload data.  
+
+> All Bread Schema types have all their properties optional except the `@type` property by design.
+> So, when you invoke update operations you can pass only updated properties (alongside with `@type` of course) 
 
 ```typescript
 import {
@@ -374,8 +377,8 @@ export class ExampleUserMapper extends BreadDataMapper<
     givenName: 'firstName',
     familyName: 'lastName',
     additionalName: 'middleName',
-    email: input => input.contacts.email,
-    telephone: input => input.contacts.mobilePhone
+    email: input => input?.contacts?.email,
+    telephone: input => input?.contacts?.mobilePhone
   };
 }
 ```
@@ -383,7 +386,7 @@ export class ExampleUserMapper extends BreadDataMapper<
 `ExampleUserMapper` maps remote `ExampleUser` entity to `PersonSchema`.
 It implements 2 properties: `toRemoteMap` and `toSchemaMap` both are of type of `BreadDataMapDefinition` but with swapped type variables.
 
-In `BreadDataMapDefinition<TInput, TOutput>` all keys are keys of the `TOutput` type and values are either keys of `TInput` or getter functions that are receiving `TInput` object as their only argument. 
+In `BreadDataMapDefinition<TInput, TOutput>` all keys are keys of the `TOutput` type and values are either keys of `TInput` or getter functions that are receiving `TInput` object as their only argument.
 
 ```typescript
 import {
@@ -407,11 +410,27 @@ export class ExamplePaginationMapper<
     BreadOperationOutputPagination<'SKIP_COUNT'>
   > = {
     type: _ => 'SKIP_COUNT',
-    count: 'itemsPerPage',
-    skip: 'startIndex',
-    totalCount: 'totalResults'
+    count: input => Number(input.itemsPerPage),
+    skip: input => Number(input.startIndex),
+    totalCount: input => Number(input.totalResults)
   };
 
+  protected readonly toRemoteParamsMap: BreadDataMapDefinition<
+    BreadOperationInputPagination<'SKIP_COUNT'>,
+    ExamplePaginationParams
+  > = {
+    maxResults: input => input.count.toString(),
+    startIndex: input => input.skip.toString()
+  };
+}
+```
+
+`ExamplePaginationMapper<TPaginationData>` maps remote data to selected pagination format ('SKIP_COUNT' or 'PREV_NEXT'') and selected pagination format to remote pagination params.
+
+Note, that when we cast number and string types for values because remote pagination expects strings and bread skip-count pagination expects number values.
+
+Important detail is that the tsc will not complain if you define it like that:
+```typescript
   protected readonly toRemoteParamsMap: BreadDataMapDefinition<
     BreadOperationInputPagination<'SKIP_COUNT'>,
     ExamplePaginationParams
@@ -419,10 +438,10 @@ export class ExamplePaginationMapper<
     maxResults: 'count',
     startIndex: 'skip'
   };
-}
 ```
 
-`ExamplePaginationMapper<TPaginationData>` maps remote data to selected pagination format ('SKIP_COUNT' or 'PREV_NEXT'') and selected pagination format to remote pagination params.
+We recommend you writing tests for your pagination mapper so that you know it produces correct types in both ways. 
+
 We defined `TPaginationData` type variable but restricted it to extend `ExamplePaginationData` interface. 
 So you can use it like that:
 
@@ -663,18 +682,23 @@ Now, when we have our token saved, we can invoke operations on protected resourc
 
 #### `USER_BY_ID` operation tests and handler 
 
+The test:
+
 ```typescript
 describe('USER_BY_ID', () => {
   beforeEach(() => {
     mockUserById();
   });
 
-  it(`should call GET https://example.com/api/users/25`, async () => {
-    await client.invoke<ExampleUserByIdOperation>({
+  const invokeGetById = () =>
+    client.invoke<ExampleUserByIdOperation>({
       breadId: BREAD_ID,
       name: ExampleOperationName.USER_BY_ID,
       params: { identifier: '25' }
     });
+
+  it(`should call GET https://example.com/api/users/25`, async () => {
+    await invokeGetById();
     expect((axiosMock.request as jest.Mock).mock.calls).toEqual([
       [
         {
@@ -687,11 +711,7 @@ describe('USER_BY_ID', () => {
   });
 
   it(`should be successful and have raw user in the output raw payload`, async () => {
-    const output = await client.invoke<ExampleUserByIdOperation>({
-      breadId: BREAD_ID,
-      name: ExampleOperationName.USER_BY_ID,
-      params: { identifier: '25' }
-    });
+    const output = await invokeGetById();
     expect(output.rawPayload).toEqual({
       success: true,
       data: {
@@ -705,13 +725,9 @@ describe('USER_BY_ID', () => {
   });
 
   it(`should have requested user as a PersonSchema in the output payload`, async () => {
-    const output = await client.invoke<ExampleUserByIdOperation>({
-      breadId: BREAD_ID,
-      name: ExampleOperationName.USER_BY_ID,
-      params: { identifier: '25' }
-    });
+    const output = await invokeGetById();
     expect(output.payload).toEqual({
-      "@type": "Person",
+      '@type': 'Person',
       additionalName: 'MiddleName25',
       email: 'test25@mail.com',
       familyName: 'LastName25',
@@ -720,12 +736,12 @@ describe('USER_BY_ID', () => {
       telephone: '+7 999 111 22 11'
     });
   });
-});
+})
 ```
 
-Note, that we mock the axios request before each test. See the full test to see how.
+Note, that we mock the axios request before each test. Check the full test source code to see how.
 
-And here is the implementation:
+The implementation:
 
 ```typescript
 import { BreadOperationHandler } from '@easybread/core';
@@ -775,7 +791,7 @@ Here we use `identifier` from operation input parameters to construct the reques
 >
 > Then it is responsibility of Auth Strategy to return a properly modified config object clone (usually by setting authorization header).  
 
-We need to register this handler as well:
+We need to register the handler as well:
 
 ```typescript
 export class ExampleAdapter extends BreadServiceAdapter<
@@ -804,8 +820,8 @@ describe('USER_CREATE', () => {
     mockCreateUser();
   });
 
-  it(`should call POST https://example.com with correct data`, async () => {
-    await client.invoke<ExampleUserCreateOperation>({
+  const invokeCreate = () =>
+    client.invoke<ExampleUserCreateOperation>({
       name: ExampleOperationName.USER_CREATE,
       breadId: BREAD_ID,
       payload: {
@@ -814,6 +830,10 @@ describe('USER_CREATE', () => {
         familyName: 'NewLName'
       }
     });
+
+  it(`should call POST https://example.com/api/users with correct data`, async () => {
+    await invokeCreate();
+
     expect((axiosMock.request as jest.Mock).mock.calls).toEqual([
       [
         {
@@ -831,15 +851,7 @@ describe('USER_CREATE', () => {
   });
 
   it(`should be successful and have raw response as raw payload data`, async () => {
-    const output = await client.invoke<ExampleUserCreateOperation>({
-      name: ExampleOperationName.USER_CREATE,
-      breadId: BREAD_ID,
-      payload: {
-        '@type': 'Person',
-        givenName: 'NewFName',
-        familyName: 'NewLName'
-      }
-    });
+    const output = await invokeCreate();
 
     expect(output.rawPayload).toEqual({
       success: true,
@@ -853,15 +865,7 @@ describe('USER_CREATE', () => {
   });
 
   it(`should be have created user as PersonSchema in output payload`, async () => {
-    const output = await client.invoke<ExampleUserCreateOperation>({
-      name: ExampleOperationName.USER_CREATE,
-      breadId: BREAD_ID,
-      payload: {
-        '@type': 'Person',
-        givenName: 'NewFName',
-        familyName: 'NewLName'
-      }
-    });
+    const output = await invokeCreate();
 
     expect(output.payload).toEqual({
       '@type': 'Person',
@@ -870,9 +874,9 @@ describe('USER_CREATE', () => {
       givenName: 'NewFName'
     });
   });
-});
-```
-                    
+})
+```                    
+
 The implementation:
 
 ```typescript
@@ -914,3 +918,244 @@ export const ExampleUserCreateHandler: BreadOperationHandler<
 
 Note, that now we've used data mapper to map the data in both ways.
     
+
+#### `USER_UPDATE` operation tests and handler
+
+This is very similar to `USER_CREATE`.
+
+The test:
+
+```typescript
+describe('USER_UPDATE', () => {
+  beforeEach(() => {
+    mockUpdateUser();
+  });
+
+  const invokeUpdate = () =>
+    client.invoke<ExampleUserUpdateOperation>({
+      name: ExampleOperationName.USER_UPDATE,
+      breadId: BREAD_ID,
+      params: { identifier: '10' },
+      payload: {
+        '@type': 'Person',
+        givenName: 'NewFName',
+        familyName: 'NewLName'
+      }
+    });
+
+  it(`should call PUT https://example.com/api/users/<user id> with correct data`, async () => {
+    await invokeUpdate();
+
+    expect((axiosMock.request as jest.Mock).mock.calls).toEqual([
+      [
+        {
+          headers: { authorization: 'Basic a2V5LWlkOmtleS1zZWNyZXQ=' },
+          method: 'PUT',
+          url: 'https://example.com/api/users/10',
+          data: {
+            contacts: {},
+            firstName: 'NewFName',
+            lastName: 'NewLName'
+          }
+        }
+      ]
+    ]);
+  });
+
+  it(`should return updated user as PersonSchema in payload`, async () => {
+    const output = await invokeUpdate();
+
+    expect(output.payload).toEqual({
+      '@type': 'Person',
+      additionalName: 'MiddleName10',
+      familyName: 'NewLName',
+      givenName: 'NewFName',
+      identifier: '10'
+    });
+  });
+
+  it(`should return updated user as ExampleUser in raw payload`, async () => {
+    const output = await invokeUpdate();
+
+    expect(output.rawPayload).toEqual({
+      data: {
+        _id: '10',
+        contacts: {},
+        firstName: 'NewFName',
+        lastName: 'NewLName',
+        middleName: 'MiddleName10'
+      },
+      success: true
+    });
+  });
+})
+```
+
+The handler:
+```typescript
+export const ExampleUserUpdateHandler: BreadOperationHandler<
+  ExampleUserUpdateOperation,
+  ExampleAuthStrategy
+> = {
+  name: ExampleOperationName.USER_UPDATE,
+  async handle(input, context) {
+    const { name, payload, params } = input;
+
+    const mapper = new ExampleUserMapper();
+
+    const response = await context.httpRequest<ExampleUser>({
+      method: 'PUT',
+      url: `https://example.com/api/users/${params.identifier}`,
+      data: mapper.toRemote(payload)
+    });
+
+    return {
+      name,
+      payload: mapper.toSchema(response.data),
+      rawPayload: {
+        success: true,
+        data: response.data
+      }
+    };
+  }
+};
+```
+
+#### `USER_SEARCH` operation handler and tests
+
+The test:
+```typescript
+describe('USER_SEARCH', () => {
+  beforeEach(() => {
+    mockSearchUsers();
+  });
+
+  const invokeSearch = () =>
+    client.invoke<ExampleUserSearchOperation>({
+      name: ExampleOperationName.USER_SEARCH,
+      breadId: BREAD_ID,
+      params: { query: 'FirstName1' },
+      pagination: { type: 'SKIP_COUNT', skip: 1, count: 2 }
+    });
+
+  it(`should call GET https://example.com/api/users/<user id>?<query> with correct data`, async () => {
+    await invokeSearch();
+
+    expect((axiosMock.request as jest.Mock).mock.calls).toEqual([
+      [
+        {
+          method: 'GET',
+          url: 'https://example.com/api/users',
+          headers: { authorization: 'Basic a2V5LWlkOmtleS1zZWNyZXQ=' },
+          params: {
+            q: 'FirstName1',
+            startIndex: '1',
+            maxResults: '2'
+          }
+        }
+      ]
+    ]);
+  });
+
+  it(`should return found users as PersonSchema[] in payload`, async () => {
+    const output = await invokeSearch();
+
+    expect(output.payload).toEqual([
+      {
+        '@type': 'Person',
+        familyName: 'FirstName11',
+        givenName: 'FirstName11',
+        identifier: '11'
+      },
+      {
+        '@type': 'Person',
+        familyName: 'FirstName12',
+        givenName: 'FirstName12',
+        identifier: '12'
+      }
+    ]);
+  });
+
+  it(`should output proper pagination data`, async () => {
+    const output = await invokeSearch();
+
+    expect(output.pagination).toEqual({
+      skip: 1,
+      count: 2,
+      totalCount: 10,
+      type: 'SKIP_COUNT'
+    });
+  });
+
+  it(`should return raw response data in raw payload`, async () => {
+    const output = await invokeSearch();
+
+    expect(output.rawPayload).toEqual({
+      success: true,
+      data: {
+        startIndex: '1',
+        itemsPerPage: '2',
+        totalResults: '10',
+        users: [
+          {
+            _id: '11',
+            contacts: {},
+            firstName: 'FirstName11',
+            lastName: 'FirstName11'
+          },
+          {
+            _id: '12',
+            contacts: {},
+            firstName: 'FirstName12',
+            lastName: 'FirstName12'
+          }
+        ]
+      }
+    });
+  });
+});
+```
+
+Implementation: 
+
+```typescript
+import { BreadOperationHandler } from '@easybread/core';
+
+import { ExamplePaginationMapper, ExampleUserMapper } from '../data-mappers';
+import { ExampleAuthStrategy } from '../example.auth-strategy';
+import { ExampleOperationName } from '../example.operation-name';
+import { ExampleUsers } from '../interfaces';
+import { ExampleUserSearchOperation } from '../operations';
+
+export const ExampleUserSearchHandler: BreadOperationHandler<
+  ExampleUserSearchOperation,
+  ExampleAuthStrategy
+> = {
+  name: ExampleOperationName.USER_SEARCH,
+  async handle(input, context) {
+    const { pagination, name, params } = input;
+
+    const userMapper = new ExampleUserMapper();
+    const paginationMapper = new ExamplePaginationMapper<ExampleUsers>();
+
+    const response = await context.httpRequest<ExampleUsers>({
+      method: 'GET',
+      url: `https://example.com/api/users`,
+      params: {
+        q: params.query,
+        ...paginationMapper.toRemoteParams(pagination)
+      }
+    });
+
+    return {
+      name,
+      payload: response.data.users.map(u => userMapper.toSchema(u)),
+      pagination: paginationMapper.toOutputPagination(response.data),
+      rawPayload: {
+        success: true,
+        data: response.data
+      }
+    };
+  }
+};
+```
