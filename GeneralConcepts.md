@@ -50,7 +50,7 @@ Provides access to your persistence layer.
 > Currently, `@easybread/core` provides only `InMemoryStateAdapter`.
 > We will provide more adapters in the future.
 
-#### [[AuthStrategy|AuthStrategy]]
+#### [[AuthStrategy|BreadAuthStrategy]]
 
 Responsible for providing auth functionality. 
 Every service adapter package exports its own implementation of auth strategy.

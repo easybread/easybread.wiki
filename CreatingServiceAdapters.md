@@ -516,7 +516,7 @@ We need to implement 2 things in the `ExampleAuthStrategy`:
  - `constructor`. We call super constructor passing down the `state` argument and the `EXAMPLE_PROVIDER_NAME` constant.
 
 There are other auth strategies, and you can create your own too. 
-Read more about that and how do auth strategies work on [[Bread Auth Strategies|BreadAuthStrategies]] page.
+Read more about that and how do auth strategies work on [[Bread Auth Strategies|BreadAuthStrategy]] page.
 
 ---
 

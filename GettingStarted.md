@@ -43,7 +43,7 @@ However, You can also use it directly for your needs.
 
 ---  
 
-Create the [[ServiceAdapter|ServiceAdapter]] and the [[AuthStrategy|AuthStrategy]] from the corresponding service adapter package:
+Create the [[ServiceAdapter|ServiceAdapter]] and the [[AuthStrategy|BreadAuthStrategy]] from the corresponding service adapter package:
 
 ```typescript
 import {
