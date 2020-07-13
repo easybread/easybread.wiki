@@ -12,14 +12,11 @@ If you want to know how it works under the hood, please see [[CreatingAuthStrate
 
 Auth Strategy's responsibilities are:
 
-- authenticating an actor (user or application) in 3rd party service
+- authenticating an actor in 3rd party service
 - store the actor's auth data (access token, keys pair & etc) and provide access to it.  
-- authorizing requests to 3rd party service on behalf of an actor (authenticated user or application).
+- authorizing requests to 3rd party service on behalf of an actor. 
 
-It is designed so that you can choose whether you want to have the same account in the 3rd party service (actor is an application itself),
-or you want every user of your application to have their own account at 3rd party service (actor is an application user).
-
-Actor identified by `breadId` which is passed in with every operation. 
+Actor can be a user or an application and is identified by `breadId` which is passed in with every operation.
 
 Auth Strategy uses [[State Adapter|StateAdapter]] to read/write the auth data.
 
